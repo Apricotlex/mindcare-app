@@ -22,7 +22,7 @@ class _PsikologScreenState extends State<PsikologScreen> {
 
   Future<void> fetchPsikolog() async {
     try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}?action=get_psychologists'));
+      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/psychologists'));
       final data = jsonDecode(response.body);
       if (data['status'] == 'success') {
         setState(() {

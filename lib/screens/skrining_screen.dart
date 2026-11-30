@@ -26,7 +26,8 @@ class _SkriningScreenState extends State<SkriningScreen> {
 
   Future<void> fetchQuestions() async {
     try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}?action=get_questions'));
+      // PERUBAHAN 1: URL jadi /questions (Laravel)
+      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/questions'));
       final data = jsonDecode(response.body);
 
       if (data['status'] == 'success') {
@@ -57,9 +58,10 @@ class _SkriningScreenState extends State<SkriningScreen> {
     }
 
     try {
+      // PERUBAHAN 2: URL jadi /assessments (Laravel)
       final response = await http.post(
-        Uri.parse('${ApiConfig.baseUrl}?action=submit_assessment'),
-        headers: {"Content-Type": "application/json"},
+        Uri.parse('${ApiConfig.baseUrl}/assessments'),
+        headers: {"Content-Type": "application/json", "Accept": "application/json"}, // Tambah Accept header
         body: jsonEncode({"user_id": 1, "jawaban": listJawaban}),
       );
 
