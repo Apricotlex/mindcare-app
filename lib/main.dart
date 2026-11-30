@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+
+// Import semua halaman (screens)
 import 'screens/home_screen.dart';
 import 'screens/skrining_screen.dart';
+import 'screens/psikolog_screen.dart';
+import 'screens/profile_screen.dart'; // <-- TAMBAHAN BARU
 
 void main() {
   runApp(const MindCareApp());
@@ -33,10 +37,11 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
   
+  // Daftar halaman yang dibuka lewat Bottom Navigation
   final List<Widget> _pages = [
     const HomeScreen(),
     const SkriningScreen(),
-    const Center(child: Text('Halaman Profil (Coming Soon)')), // Placeholder
+    const ProfileScreen(), // <-- UDAH DIGANTI JADI PROFILE SCREEN
   ];
 
   @override
