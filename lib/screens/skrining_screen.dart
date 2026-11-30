@@ -26,9 +26,10 @@ class _SkriningScreenState extends State<SkriningScreen> {
 
   Future<void> fetchQuestions() async {
     try {
-      // PERUBAHAN 1: URL jadi /questions (Laravel)
       final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/questions'));
       final data = jsonDecode(response.body);
+
+      if (!mounted) return; // Mencegah error setState after dispose
 
       if (data['status'] == 'success') {
         setState(() {
@@ -37,6 +38,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
         _hasil = "Gagal konek ke API: $e";
@@ -58,14 +60,16 @@ class _SkriningScreenState extends State<SkriningScreen> {
     }
 
     try {
-      // PERUBAHAN 2: URL jadi /assessments (Laravel)
       final response = await http.post(
         Uri.parse('${ApiConfig.baseUrl}/assessments'),
-        headers: {"Content-Type": "application/json", "Accept": "application/json"}, // Tambah Accept header
+        headers: {"Content-Type": "application/json", "Accept": "application/json"},
         body: jsonEncode({"user_id": 1, "jawaban": listJawaban}),
       );
 
       final data = jsonDecode(response.body);
+
+      if (!mounted) return; // Mencegah error setState after dispose
+
       if (data['status'] == 'success') {
         setState(() {
           _hasil = "Skor Anda: ${data['total_skor']} (${data['kategori']})";
@@ -73,6 +77,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _hasil = "Gagal submit: $e";
       });
@@ -108,26 +113,29 @@ class _SkriningScreenState extends State<SkriningScreen> {
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))]
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(q['teks_pertanyaan'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                              const SizedBox(height: 12),
-                              ...List.generate(4, (i) {
-                                return RadioListTile<int>(
-                                  title: Text("Nilai ${i + 1}", style: const TextStyle(fontSize: 14)),
-                                  value: i + 1,
-                                  groupValue: _jawaban[index], 
-                                  activeColor: const Color(0xFF5B85E8),
-                                  contentPadding: EdgeInsets.zero,
-                                  onChanged: (val) {
-                                    setState(() {
-                                      _jawaban[index] = val!;
-                                    });
-                                  },
-                                );
-                              }),
-                            ],
+                          child: Material( // Ditambahin Material biar riak kliknya kelihatan
+                            color: Colors.transparent,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(q['teks_pertanyaan'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                const SizedBox(height: 12),
+                                ...List.generate(4, (i) {
+                                  return RadioListTile<int>(
+                                    title: Text("Nilai ${i + 1}", style: const TextStyle(fontSize: 14)),
+                                    value: i + 1,
+                                    groupValue: _jawaban[index], 
+                                    activeColor: const Color(0xFF5B85E8),
+                                    contentPadding: EdgeInsets.zero,
+                                    onChanged: (val) {
+                                      setState(() {
+                                        _jawaban[index] = val!;
+                                      });
+                                    },
+                                  );
+                                }),
+                              ],
+                            ),
                           ),
                         );
                       },

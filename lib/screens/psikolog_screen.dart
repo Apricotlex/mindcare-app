@@ -24,6 +24,9 @@ class _PsikologScreenState extends State<PsikologScreen> {
     try {
       final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/psychologists'));
       final data = jsonDecode(response.body);
+
+      if (!mounted) return; // Mencegah error setState after dispose
+
       if (data['status'] == 'success') {
         setState(() {
           _psikolog = data['data'];
@@ -31,6 +34,7 @@ class _PsikologScreenState extends State<PsikologScreen> {
         });
       }
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _isLoading = false;
       });
@@ -62,42 +66,45 @@ class _PsikologScreenState extends State<PsikologScreen> {
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))]
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 60, height: 60,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF5B85E8).withOpacity(0.1),
-                          shape: BoxShape.circle,
+                  child: Material( // Ditambahin Material biar riak kliknya kelihatan
+                    color: Colors.transparent,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 60, height: 60,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF5B85E8).withOpacity(0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(Icons.person, color: Color(0xFF5B85E8), size: 30),
                         ),
-                        child: const Icon(Icons.person, color: Color(0xFF5B85E8), size: 30),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(p['nama'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                            const SizedBox(height: 4),
-                            const Text('Spesialisasi: Klinis', style: TextStyle(color: Colors.grey, fontSize: 13)),
-                          ],
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(p['nama'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                              const SizedBox(height: 4),
+                              const Text('Spesialisasi: Klinis', style: TextStyle(color: Colors.grey, fontSize: 13)),
+                            ],
+                          ),
                         ),
-                      ),
-                      ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF5B85E8).withOpacity(0.1),
-                          foregroundColor: const Color(0xFF5B85E8),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF5B85E8).withOpacity(0.1),
+                            foregroundColor: const Color(0xFF5B85E8),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          ),
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Berhasil booking dengan ${p['nama']}')),
+                            );
+                          },
+                          child: const Text('Booking'),
                         ),
-                        onPressed: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Berhasil booking dengan ${p['nama']}')),
-                          );
-                        },
-                        child: const Text('Booking'),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
               },
