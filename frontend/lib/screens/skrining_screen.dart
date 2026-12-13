@@ -5,7 +5,8 @@ import '../models/api_config.dart';
 import 'psikolog_screen.dart';
 
 class SkriningScreen extends StatefulWidget {
-  const SkriningScreen({super.key});
+  final String kategori; // <-- Tambahin ini
+  const SkriningScreen({super.key, required this.kategori});
 
   @override
   State<SkriningScreen> createState() => _SkriningScreenState();
@@ -26,10 +27,11 @@ class _SkriningScreenState extends State<SkriningScreen> {
 
   Future<void> fetchQuestions() async {
     try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/questions'));
+      // Ubah URL biar bawa parameter kategori
+      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/questions?kategori=${widget.kategori}'));
       final data = jsonDecode(response.body);
 
-      if (!mounted) return; // Mencegah error setState after dispose
+      if (!mounted) return;
 
       if (data['status'] == 'success') {
         setState(() {
@@ -89,7 +91,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F6FF),
       appBar: AppBar(
-        title: const Text('Skrining Kesehatan Mental', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text('Tes ${widget.kategori}', style: const TextStyle(fontWeight: FontWeight.bold)), // <-- Ubah ini
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: Colors.black,

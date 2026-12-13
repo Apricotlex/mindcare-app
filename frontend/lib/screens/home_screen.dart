@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'skrining_screen.dart';
+import 'kategori_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -100,9 +101,10 @@ class HomeScreen extends StatelessWidget {
                               onPressed: () {
                                 Navigator.push(
                                   context,
-                                  MaterialPageRoute(builder: (context) => const SkriningScreen()),
+                                  MaterialPageRoute(builder: (context) => const KategoriScreen()),
                                 );
                               },
+                              
                               child: const Text('Mulai Skrining', style: TextStyle(fontWeight: FontWeight.bold)),
                             )
                           ],

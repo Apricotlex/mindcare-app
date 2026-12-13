@@ -7,10 +7,19 @@ use Illuminate\Support\Facades\DB;
 
 class MindCareController extends Controller
 {
-    // 1. GET PERTANYAAN
-    public function getQuestions()
+    // 1. GET PERTANYAAN (Bisa difilter berdasarkan kategori)
+    public function getQuestions(Request $request)
     {
-        $questions = DB::table('questions')->get();
+        $kategori = $request->query('kategori'); // Ambil kategori dari URL
+
+        $query = DB::table('questions');
+        
+        // Kalau kategori dikirim dari Flutter, filter datanya
+        if ($kategori && $kategori != 'Semua') {
+            $query->where('kategori', $kategori);
+        }
+
+        $questions = $query->get();
         return response()->json(["status" => "success", "data" => $questions]);
     }
 
@@ -24,13 +33,12 @@ class MindCareController extends Controller
         $kategori = ($total_skor >= 8) ? "Berat" : (($total_skor >= 4) ? "Sedang" : "Ringan");
         $tanggal = date("Y-m-d");
 
+        // REVISI: Hapus created_at dan updated_at karena tabelnya nggak punya kolom itu
         DB::table('assessments')->insert([
             'user_id' => $user_id,
             'total_skor' => $total_skor,
             'kategori' => $kategori,
             'tanggal' => $tanggal,
-            'created_at' => now(),
-            'updated_at' => now(),
         ]);
         
         return response()->json([
