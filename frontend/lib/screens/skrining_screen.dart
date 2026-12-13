@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
-import 'hasil_skrining_screen.dart';
+import 'hasil_skrining_screen.dart'; // <-- WAJIB IMPORT INI
 
 class SkriningScreen extends StatefulWidget {
   final String kategori;
@@ -16,7 +16,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
   List<dynamic> _questions = [];
   Map<int, int> _jawaban = {};
   bool _isLoading = true;
-  bool _isSubmitting = false; // Biar tombol bisa loading
+  bool _isSubmitting = false;
   String _pesanError = "";
 
   @override
@@ -77,7 +77,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
       if (!mounted) return;
 
       if (data['status'] == 'success') {
-        // LANGSUNG PINDAH KE HALAMAN HASIL
+        // LANGSUNG PINDAH KE HALAMAN HASIL SKOR GEDE
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -164,9 +164,9 @@ class _SkriningScreenState extends State<SkriningScreen> {
                       child: Text(_pesanError, style: const TextStyle(fontSize: 14, color: Colors.red, fontWeight: FontWeight.bold)),
                     ),
 
-                  // TOMBOL CEK HASIL (LANGSUNG PROSES)
+                  // TOMBOL CEK HASIL
                   ElevatedButton(
-                    onPressed: _isSubmitting ? null : submitJawaban, // Kalau lagi loading, tombol mati
+                    onPressed: _isSubmitting ? null : submitJawaban,
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 55),
                       backgroundColor: const Color(0xFF5B85E8),
