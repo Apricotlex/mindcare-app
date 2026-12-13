@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
-import 'chat_screen.dart'; // Pastiin file chat_screen.dart udah lu bikin ya
+import 'jadwal_screen.dart'; // <-- UDAH DIGANTI KE JADWAL SCREEN
 
 class PsikologScreen extends StatefulWidget {
   const PsikologScreen({super.key});
@@ -81,14 +81,14 @@ class _PsikologScreenState extends State<PsikologScreen> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          // FOTO PSIKOLOG (BAGIAN YANG TADI ERROR UDAH DIBENERIN)
+                          // FOTO PSIKOLOG
                           ClipRRect(
                             borderRadius: BorderRadius.circular(16),
                             child: Image.asset(
                               p['foto_url'] ?? 'assets/images/1.jpg',
                               width: 80, 
                               height: 100, 
-                              fit: BoxFit.cover, // Cuma ada satu 'fit' sekarang
+                              fit: BoxFit.cover, 
                               errorBuilder: (context, error, stackTrace) => Container(
                                 width: 80, height: 100, color: Colors.grey[200],
                                 child: const Icon(Icons.person, size: 40, color: Colors.grey),
@@ -150,11 +150,15 @@ class _PsikologScreenState extends State<PsikologScreen> {
                           ),
                           ElevatedButton(
                             onPressed: () {
-                              // Ke Halaman Chat
+                              // PINDAH KE JADWAL SCREEN (Bukan ChatScreen lagi)
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => ChatScreen(namaPsikolog: p['nama']),
+                                  builder: (context) => JadwalScreen(
+                                    namaPsikolog: p['nama'],
+                                    fotoUrl: p['foto_url'] ?? 'assets/images/1.jpg',
+                                    harga: p['harga'],
+                                  ),
                                 ),
                               );
                             },

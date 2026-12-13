@@ -6,7 +6,9 @@ import '../models/api_config.dart';
 
 class ChatScreen extends StatefulWidget {
   final String namaPsikolog;
-  const ChatScreen({super.key, required this.namaPsikolog});
+  final int harga; // <-- UDAH DITAMBAHIN
+
+  const ChatScreen({super.key, required this.namaPsikolog, required this.harga});
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -17,8 +19,7 @@ class _ChatScreenState extends State<ChatScreen> {
   List<dynamic> _messages = [];
   bool _isLoading = true;
 
-  // --- LOGIC TIMER GRATIS ---
-  int _secondsRemaining = 300; // 5 Menit = 300 detik
+  int _secondsRemaining = 300; 
   Timer? _timer;
   bool _isSessionActive = true;
 
@@ -27,6 +28,10 @@ class _ChatScreenState extends State<ChatScreen> {
     super.initState();
     fetchMessages();
     _startTimer();
+  }
+
+  String _formatRupiah(int harga) {
+    return 'Rp${harga.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
   }
 
   void _startTimer() {
@@ -55,18 +60,19 @@ class _ChatScreenState extends State<ChatScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context); // Tutup dialog
-              Navigator.pop(context); // Balik ke halaman psikolog
+              Navigator.pop(context);
+              Navigator.pop(context);
             },
             child: const Text('Akhiri'),
           ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context); // Tutup dialog
+              Navigator.pop(context);
               _simulatePayment();
             },
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF5B85E8)),
-            child: const Text('Perpanjang (Rp50.000)'),
+            // HARGA DINAMIS 50%
+            child: Text('Perpanjang (${_formatRupiah((widget.harga * 0.5).toInt())})'),
           ),
         ],
       ),
@@ -74,7 +80,6 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _simulatePayment() {
-    // Simulasi loading pembayaran
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -83,11 +88,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
     Future.delayed(const Duration(seconds: 2), () {
       if (!mounted) return;
-      Navigator.pop(context); // Tutup loading
+      Navigator.pop(context);
       
-      // Reset timer
       setState(() {
-        _secondsRemaining = 300; // Tambah 5 menit
+        _secondsRemaining = 300;
         _isSessionActive = true;
         _startTimer();
       });
@@ -104,7 +108,6 @@ class _ChatScreenState extends State<ChatScreen> {
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
-  // --- LOGIC CHAT ---
   Future<void> fetchMessages() async {
     try {
       final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/messages?user_id=1&psikolog_id=2'));
@@ -123,8 +126,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> sendMessage() async {
-    if (!_isSessionActive) return; // Tolak kirim pesan kalau waktu habis
-
+    if (!_isSessionActive) return;
     final text = _messageController.text;
     if (text.isEmpty) return;
 
@@ -163,7 +165,6 @@ class _ChatScreenState extends State<ChatScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(widget.namaPsikolog, style: const TextStyle(fontSize: 16)),
-            // TAMPILAN TIMER DI APPBAR
             Text(
               _isSessionActive ? 'Sesi Gratis: $_formattedTime' : 'Sesi Berakhir',
               style: TextStyle(
@@ -207,7 +208,6 @@ class _ChatScreenState extends State<ChatScreen> {
                     },
                   ),
           ),
-          // KOLOM INPUT CHAT
           Container(
             padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
@@ -219,7 +219,6 @@ class _ChatScreenState extends State<ChatScreen> {
                 Expanded(
                   child: TextField(
                     controller: _messageController,
-                    // KUNCI CHAT KALAU WAKTU HABIS
                     enabled: _isSessionActive, 
                     decoration: InputDecoration(
                       hintText: _isSessionActive ? 'Ketik pesan...' : 'Sesi gratis telah berakhir',
