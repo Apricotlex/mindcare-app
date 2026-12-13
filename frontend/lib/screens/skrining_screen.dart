@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
-import 'psikolog_screen.dart';
+import 'hasil_skrining_screen.dart';
 
 class SkriningScreen extends StatefulWidget {
-  final String kategori; // <-- Tambahin ini
+  final String kategori;
   const SkriningScreen({super.key, required this.kategori});
 
   @override
@@ -16,8 +16,8 @@ class _SkriningScreenState extends State<SkriningScreen> {
   List<dynamic> _questions = [];
   Map<int, int> _jawaban = {};
   bool _isLoading = true;
-  String _hasil = "";
-  bool _isSelesai = false;
+  bool _isSubmitting = false; // Biar tombol bisa loading
+  String _pesanError = "";
 
   @override
   void initState() {
@@ -27,7 +27,6 @@ class _SkriningScreenState extends State<SkriningScreen> {
 
   Future<void> fetchQuestions() async {
     try {
-      // Ubah URL biar bawa parameter kategori
       final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/questions?kategori=${widget.kategori}'));
       final data = jsonDecode(response.body);
 
@@ -43,7 +42,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _hasil = "Gagal konek ke API: $e";
+        _pesanError = "Gagal konek ke API: $e";
       });
     }
   }
@@ -55,6 +54,11 @@ class _SkriningScreenState extends State<SkriningScreen> {
       );
       return;
     }
+
+    setState(() {
+      _isSubmitting = true;
+      _pesanError = "";
+    });
 
     List<int> listJawaban = [];
     for (int i = 0; i < _questions.length; i++) {
@@ -70,18 +74,31 @@ class _SkriningScreenState extends State<SkriningScreen> {
 
       final data = jsonDecode(response.body);
 
-      if (!mounted) return; // Mencegah error setState after dispose
+      if (!mounted) return;
 
       if (data['status'] == 'success') {
+        // LANGSUNG PINDAH KE HALAMAN HASIL
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HasilSkriningScreen(
+              totalSkor: data['total_skor'],
+              kategori: data['kategori'],
+              jenisTes: widget.kategori,
+            ),
+          ),
+        );
+      } else {
         setState(() {
-          _hasil = "Skor Anda: ${data['total_skor']} (${data['kategori']})";
-          _isSelesai = true;
+          _pesanError = "Gagal: ${data['message']}";
+          _isSubmitting = false;
         });
       }
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _hasil = "Gagal submit: $e";
+        _pesanError = "Gagal submit: $e";
+        _isSubmitting = false;
       });
     }
   }
@@ -91,7 +108,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF3F6FF),
       appBar: AppBar(
-        title: Text('Tes ${widget.kategori}', style: const TextStyle(fontWeight: FontWeight.bold)), // <-- Ubah ini
+        title: Text('Tes ${widget.kategori}', style: const TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: Colors.black,
@@ -115,53 +132,55 @@ class _SkriningScreenState extends State<SkriningScreen> {
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))]
                           ),
-                          child: Material( // Ditambahin Material biar riak kliknya kelihatan
-                            color: Colors.transparent,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(q['teks_pertanyaan'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                const SizedBox(height: 12),
-                                ...List.generate(4, (i) {
-                                  return RadioListTile<int>(
-                                    title: Text("Nilai ${i + 1}", style: const TextStyle(fontSize: 14)),
-                                    value: i + 1,
-                                    groupValue: _jawaban[index], 
-                                    activeColor: const Color(0xFF5B85E8),
-                                    contentPadding: EdgeInsets.zero,
-                                    onChanged: (val) {
-                                      setState(() {
-                                        _jawaban[index] = val!;
-                                      });
-                                    },
-                                  );
-                                }),
-                              ],
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(q['teks_pertanyaan'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                              const SizedBox(height: 12),
+                              ...List.generate(4, (i) {
+                                return RadioListTile<int>(
+                                  title: Text("Nilai ${i + 1}", style: const TextStyle(fontSize: 14)),
+                                  value: i + 1,
+                                  groupValue: _jawaban[index], 
+                                  activeColor: const Color(0xFF5B85E8),
+                                  contentPadding: EdgeInsets.zero,
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _jawaban[index] = val!;
+                                    });
+                                  },
+                                );
+                              }),
+                            ],
                           ),
                         );
                       },
                     ),
                   ),
-                  if (_hasil.isNotEmpty)
+                  
+                  if (_pesanError.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: Text(_hasil, style: const TextStyle(fontSize: 18, color: Colors.red, fontWeight: FontWeight.bold)),
+                      child: Text(_pesanError, style: const TextStyle(fontSize: 14, color: Colors.red, fontWeight: FontWeight.bold)),
                     ),
+
+                  // TOMBOL CEK HASIL (LANGSUNG PROSES)
                   ElevatedButton(
-                    onPressed: _isSelesai 
-                      ? () {
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => const PsikologScreen()));
-                        }
-                      : submitJawaban,
+                    onPressed: _isSubmitting ? null : submitJawaban, // Kalau lagi loading, tombol mati
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 55),
-                      backgroundColor: _isSelesai ? const Color(0xFF5ED6A9) : const Color(0xFF5B85E8),
+                      backgroundColor: const Color(0xFF5B85E8),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
-                    child: Text(_isSelesai ? 'Cari Psikolog Terdekat' : 'Kirim Jawaban & Lihat Skor', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    child: _isSubmitting 
+                      ? const SizedBox(
+                          height: 20, 
+                          width: 20, 
+                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
+                        )
+                      : const Text('Cek Hasil', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   )
                 ],
               ),
