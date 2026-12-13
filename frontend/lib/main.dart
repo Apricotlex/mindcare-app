@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
-// Import semua halaman (screens)
+// Import semua halaman
 import 'screens/home_screen.dart';
-import 'screens/skrining_screen.dart';
-import 'screens/psikolog_screen.dart';
-import 'screens/profile_screen.dart'; // <-- TAMBAHAN BARU
+import 'screens/profile_screen.dart';
+import 'screens/login_screen.dart'; // <-- Import halaman Login
 
 void main() {
   runApp(const MindCareApp());
@@ -22,7 +21,8 @@ class MindCareApp extends StatelessWidget {
         primaryColor: const Color(0xFF5B85E8),
         scaffoldBackgroundColor: const Color(0xFFF3F6FF),
       ),
-      home: const MainNavigation(),
+      // UBAH BAGIAN INI: Jadi LoginScreen, bukan MainNavigation
+      home: const LoginScreen(), 
     );
   }
 }
@@ -37,11 +37,11 @@ class MainNavigation extends StatefulWidget {
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
   
-  // Daftar halaman yang dibuka lewat Bottom Navigation
+  // Daftar halaman
   final List<Widget> _pages = [
     const HomeScreen(),
-    const SkriningScreen(),
-    const ProfileScreen(), // <-- UDAH DIGANTI JADI PROFILE SCREEN
+    const Center(child: Text('Halaman Riwayat (Coming Soon)')), // Placeholder Riwayat
+    const ProfileScreen(),
   ];
 
   @override
@@ -63,7 +63,7 @@ class _MainNavigationState extends State<MainNavigation> {
             type: BottomNavigationBarType.fixed,
             items: const [
               BottomNavigationBarItem(icon: Icon(Icons.home_rounded), label: 'Beranda'),
-              BottomNavigationBarItem(icon: Icon(Icons.assignment_rounded), label: 'Skrining'),
+              BottomNavigationBarItem(icon: Icon(Icons.history_rounded), label: 'Riwayat'),
               BottomNavigationBarItem(icon: Icon(Icons.person_rounded), label: 'Profil'),
             ],
           ),
