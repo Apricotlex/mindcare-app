@@ -7,14 +7,13 @@ use Illuminate\Support\Facades\DB;
 
 class MindCareController extends Controller
 {
-    // 1. GET PERTANYAAN (Bisa difilter berdasarkan kategori)
+    // 1. GET PERTANYAAN
     public function getQuestions(Request $request)
     {
-        $kategori = $request->query('kategori'); // Ambil kategori dari URL
+        $kategori = $request->query('kategori');
 
         $query = DB::table('questions');
         
-        // Kalau kategori dikirim dari Flutter, filter datanya
         if ($kategori && $kategori != 'Semua') {
             $query->where('kategori', $kategori);
         }
@@ -33,7 +32,6 @@ class MindCareController extends Controller
         $kategori = ($total_skor >= 8) ? "Berat" : (($total_skor >= 4) ? "Sedang" : "Ringan");
         $tanggal = date("Y-m-d");
 
-        // REVISI: Hapus created_at dan updated_at karena tabelnya nggak punya kolom itu
         DB::table('assessments')->insert([
             'user_id' => $user_id,
             'total_skor' => $total_skor,
@@ -51,11 +49,15 @@ class MindCareController extends Controller
     // 3. GET PSIKOLOG
     public function getPsychologists()
     {
-        $psikolog = DB::table('users')->where('role', 'psikolog')->get();
+        $psikolog = DB::table('users')
+            ->where('role', 'psikolog')
+            ->select('id', 'nama', 'foto_url', 'spesialisasi', 'pengalaman_tahun', 'rating', 'harga', 'deskripsi_singkat')
+            ->get();
+            
         return response()->json(["status" => "success", "data" => $psikolog]);
     }
 
-    // 4. FITUR LOGIN
+    // 4. LOGIN
     public function login(Request $request)
     {
         $email = $request->input('email');
@@ -63,7 +65,6 @@ class MindCareController extends Controller
 
         $user = DB::table('users')->where('email', $email)->first();
 
-        // Cek apakah user ada dan password cocok
         if ($user && $user->password == $password) { 
             return response()->json([
                 "status" => "success",
@@ -79,14 +80,13 @@ class MindCareController extends Controller
         return response()->json(["status" => "error", "message" => "Email atau Password salah"], 401);
     }
 
-    // 5. FITUR REGISTER
+    // 5. REGISTER
     public function register(Request $request)
     {
         $nama = $request->input('nama');
         $email = $request->input('email');
         $password = $request->input('password');
 
-        // Cek apakah email sudah dipakai
         $cek = DB::table('users')->where('email', $email)->first();
         if ($cek) {
             return response()->json(["status" => "error", "message" => "Email sudah terdaftar"], 400);
@@ -103,7 +103,7 @@ class MindCareController extends Controller
         return response()->json(["status" => "success", "message" => "Registrasi Berhasil, silakan login"]);
     }
 
-    // 6. FITUR BOOKING
+    // 6. BOOKING
     public function bookPsychologist(Request $request)
     {
         $user_id = $request->input('user_id', 1);
@@ -116,7 +116,7 @@ class MindCareController extends Controller
 
         DB::table('bookings')->insert([
             'user_id' => $user_id,
-            'schedule_id' => 1, // Dummy sementara
+            'schedule_id' => 1,
             'status' => 'Pending',
             'created_at' => now(),
             'updated_at' => now(),
@@ -126,5 +126,41 @@ class MindCareController extends Controller
             "status" => "success", 
             "message" => "Berhasil melakukan booking dengan " . $psychologist->nama
         ]);
+    }
+
+    // 7. AMBIL PESAN CHAT
+    public function getMessages(Request $request)
+    {
+        $user_id = $request->query('user_id', 1);
+        $psikolog_id = $request->query('psikolog_id', 2);
+
+        $messages = DB::table('messages')
+            ->where(function($query) use ($user_id, $psikolog_id) {
+                $query->where('sender_id', $user_id)->where('receiver_id', $psikolog_id);
+            })
+            ->orWhere(function($query) use ($user_id, $psikolog_id) {
+                $query->where('sender_id', $psikolog_id)->where('receiver_id', $user_id);
+            })
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        return response()->json(["status" => "success", "data" => $messages]);
+    }
+
+    // 8. KIRIM PESAN CHAT
+    public function sendMessage(Request $request)
+    {
+        $sender_id = $request->input('sender_id', 1);
+        $receiver_id = $request->input('receiver_id', 2);
+        $message = $request->input('message');
+
+        DB::table('messages')->insert([
+            'sender_id' => $sender_id,
+            'receiver_id' => $receiver_id,
+            'message' => $message,
+            'created_at' => now()
+        ]);
+
+        return response()->json(["status" => "success", "message" => "Pesan terkirim"]);
     }
 }
