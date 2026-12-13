@@ -6,3 +6,6 @@ use App\Http\Controllers\MindCareController;
 Route::get('/questions', [MindCareController::class, 'getQuestions']);
 Route::post('/assessments', [MindCareController::class, 'submitAssessment']);
 Route::get('/psychologists', [MindCareController::class, 'getPsychologists']);
+Route::post('/login', [MindCareController::class, 'login']);
+Route::post('/register', [MindCareController::class, 'register']);
+Route::post('/book', [MindCareController::class, 'bookPsychologist']);
