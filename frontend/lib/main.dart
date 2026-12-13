@@ -21,8 +21,8 @@ class MindCareApp extends StatelessWidget {
         primaryColor: const Color(0xFF5B85E8),
         scaffoldBackgroundColor: const Color(0xFFF3F6FF),
       ),
-      // UBAH BAGIAN INI: Jadi LoginScreen, bukan MainNavigation
-      home: const LoginScreen(), 
+      // UBAH BAGIAN INI: Hapus 'const' sebelum LoginScreen()
+      home: LoginScreen(), 
     );
   }
 }
