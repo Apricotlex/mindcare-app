@@ -46,56 +46,90 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _editProfile() async {
     final namaController = TextEditingController(text: UserSession.nama);
-    final tglController = TextEditingController(text: UserSession.tanggalLahir);
-    final jkController = TextEditingController(text: UserSession.jenisKelamin);
-    final telpController = TextEditingController(text: UserSession.noTelepon);
+    final tglController = TextEditingController(
+      text: (UserSession.tanggalLahir == '-' || UserSession.tanggalLahir.isEmpty) ? '' : UserSession.tanggalLahir,
+    );
+    final telpController = TextEditingController(
+      text: (UserSession.noTelepon == '-' || UserSession.noTelepon.isEmpty) ? '' : UserSession.noTelepon,
+    );
+    String selectedJK = (UserSession.jenisKelamin == 'Laki-laki' || UserSession.jenisKelamin == 'Perempuan')
+        ? UserSession.jenisKelamin
+        : 'Laki-laki';
+
+    final messenger = ScaffoldMessenger.of(context); // capture sebelum dialog
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Edit Profil'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: namaController, decoration: const InputDecoration(labelText: 'Nama')),
-              TextField(controller: tglController, decoration: const InputDecoration(labelText: 'Tanggal Lahir (YYYY-MM-DD)')),
-              TextField(controller: jkController, decoration: const InputDecoration(labelText: 'Jenis Kelamin')),
-              TextField(controller: telpController, decoration: const InputDecoration(labelText: 'No Telepon')),
-            ],
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Edit Profil'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: namaController,
+                  decoration: const InputDecoration(labelText: 'Nama'),
+                ),
+                TextField(
+                  controller: tglController,
+                  decoration: const InputDecoration(labelText: 'Tanggal Lahir (YYYY-MM-DD)'),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: selectedJK,
+                  decoration: const InputDecoration(labelText: 'Jenis Kelamin'),
+                  items: ['Laki-laki', 'Perempuan']
+                      .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) {
+                      setDialogState(() => selectedJK = val);
+                    }
+                  },
+                ),
+                TextField(
+                  controller: telpController,
+                  decoration: const InputDecoration(labelText: 'No Telepon'),
+                  keyboardType: TextInputType.phone,
+                ),
+              ],
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Batal'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext); // tutup dialog dulu
+                try {
+                  final response = await http.post(
+                    Uri.parse('${ApiConfig.baseUrl}/profile'),
+                    headers: {"Content-Type": "application/json", "Accept": "application/json"},
+                    body: jsonEncode({
+                      "user_id": UserSession.userId,
+                      "nama": namaController.text,
+                      "tanggal_lahir": tglController.text,
+                      "jenis_kelamin": selectedJK,
+                      "no_telepon": telpController.text,
+                    }),
+                  );
+                  print("POST PROFILE: ${response.statusCode} ${response.body}");
+
+                  await fetchProfile();
+                  if (!mounted) return;
+                  messenger.showSnackBar(const SnackBar(content: Text('Profil diupdate!')));
+                } catch (e) {
+                  if (!mounted) return;
+                  messenger.showSnackBar(SnackBar(content: Text('Gagal update: $e')));
+                }
+              },
+              child: const Text('Simpan'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal')),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(context); // Tutup dialog
-              try {
-                final response = await http.post(
-                  Uri.parse('${ApiConfig.baseUrl}/profile'),
-                  headers: {"Content-Type": "application/json", "Accept": "application/json"},
-                  body: jsonEncode({
-                    "user_id": UserSession.userId,
-                    "nama": namaController.text,
-                    "tanggal_lahir": tglController.text,
-                    "jenis_kelamin": jkController.text,
-                    "no_telepon": telpController.text,
-                  }),
-                );
-                print("POST PROFILE: ${response.statusCode} ${response.body}");
-                
-                await fetchProfile(); // WAJIB await biar UI langsung refresh
-                
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profil diupdate!')));
-              } catch (e) {
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal update: $e')));
-              }
-            },
-            child: const Text('Simpan'),
-          ),
-        ],
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'payment_screen.dart';
-import '../main.dart'; // Buat balik ke MainNavigation
+import '../main.dart';
 
 class VideoCallScreen extends StatefulWidget {
   final String namaPsikolog;
@@ -16,7 +16,9 @@ class VideoCallScreen extends StatefulWidget {
 class _VideoCallScreenState extends State<VideoCallScreen> {
   bool _isMuted = false;
   bool _isVideoOff = false;
-  int _secondsRemaining = 300; 
+
+  // UBAH 300 JADI 10 BUAT DEMO REKAMAN
+  int _secondsRemaining = 10;
   Timer? _timer;
   bool _isSessionActive = true;
 
@@ -66,7 +68,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              _goToHome(); // Balik ke Home
+              _goToHome();
             },
             child: const Text('Akhiri Sesi'),
           ),
@@ -85,12 +87,12 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
 
               if (result == true && mounted) {
                 setState(() {
-                  _secondsRemaining = 300;
+                  _secondsRemaining = 10; // Reset timer buat demo
                   _isSessionActive = true;
                   _startTimer();
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang 5 menit.')),
+                  const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang.')),
                 );
               }
             },
@@ -151,7 +153,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: _secondsRemaining <= 60 ? Colors.red : Colors.black54,
+                color: _secondsRemaining <= 5 ? Colors.red : Colors.black54,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Row(
@@ -209,7 +211,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                   icon: Icons.call_end,
                   color: Colors.red,
                   iconColor: Colors.white,
-                  onTap: _goToHome, // LANGSUNG KE HOME
+                  onTap: _goToHome,
                 ),
               ],
             ),

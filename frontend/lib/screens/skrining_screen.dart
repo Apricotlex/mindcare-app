@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
+import '../models/user_session.dart';
 import 'hasil_skrining_screen.dart';
 
 class SkriningScreen extends StatefulWidget {
@@ -35,7 +36,9 @@ class _SkriningScreenState extends State<SkriningScreen> {
 
   Future<void> fetchQuestions() async {
     try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/questions?kategori=${widget.kategori}'));
+      final response = await http.get(
+        Uri.parse('${ApiConfig.baseUrl}/questions?kategori=${widget.kategori}'),
+      );
       final data = jsonDecode(response.body);
       if (!mounted) return;
       if (data['status'] == 'success') {
@@ -75,7 +78,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
       final response = await http.post(
         Uri.parse('${ApiConfig.baseUrl}/assessments'),
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
-        body: jsonEncode({"user_id": 1, "jawaban": listJawaban}),
+        body: jsonEncode({"user_id": UserSession.userId, "jawaban": listJawaban}),
       );
       final data = jsonDecode(response.body);
       if (!mounted) return;

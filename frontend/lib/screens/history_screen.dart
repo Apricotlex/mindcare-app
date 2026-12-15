@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
+import '../models/user_session.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -23,7 +24,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> fetchHistory() async {
     try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/history?user_id=1'));
+      final response = await http.get(
+        Uri.parse('${ApiConfig.baseUrl}/history?user_id=${UserSession.userId}'),
+      );
       final data = jsonDecode(response.body);
 
       if (!mounted) return;
@@ -45,7 +48,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Gradient
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -107,8 +109,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             Container(
                                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                                               decoration: BoxDecoration(
-                                                color: item['kategori'] == 'Berat' 
-                                                    ? Colors.red.withOpacity(0.2) 
+                                                color: item['kategori'] == 'Berat'
+                                                    ? Colors.red.withOpacity(0.2)
                                                     : Colors.green.withOpacity(0.2),
                                                 borderRadius: BorderRadius.circular(20),
                                               ),

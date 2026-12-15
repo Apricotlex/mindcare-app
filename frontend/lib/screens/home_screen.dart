@@ -37,7 +37,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 30),
 
-                  // SEARCH BAR (klik -> SnackBar)
+                  // SEARCH BAR
                   GestureDetector(
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -116,7 +116,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 30),
 
-                  // KATEGORI KONSELING (4 IKON FUNGSIONAL)
+                  // KATEGORI KONSELING
                   const Text('Kategori Konseling', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
                   Row(
@@ -174,7 +174,7 @@ class HomeScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 30),
 
-                  // SECTION ARTIKEL (1 ARTIKEL REAL)
+                  // SECTION ARTIKEL (2 ARTIKEL)
                   const Text('Artikel Kesehatan Mental', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
                   _buildArticleCard(
@@ -187,6 +187,19 @@ class HomeScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(builder: (context) => const ArtikelScreen()),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  _buildArticleCard(
+                    context,
+                    'Tips Relaksasi untuk Mahasiswa',
+                    'Baca selengkapnya...',
+                    Icons.self_improvement,
+                    const Color(0xFF5ED6A9),
+                    () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Artikel segera hadir!')),
                       );
                     },
                   ),

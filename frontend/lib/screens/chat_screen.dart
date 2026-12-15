@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
 import 'payment_screen.dart';
-import '../main.dart'; // Buat balik ke MainNavigation
+import '../main.dart';
 
 class ChatScreen extends StatefulWidget {
   final String namaPsikolog;
@@ -21,7 +21,8 @@ class _ChatScreenState extends State<ChatScreen> {
   List<dynamic> _messages = [];
   bool _isLoading = true;
 
-  int _secondsRemaining = 300; // 5 menit
+  // UBAH 300 JADI 10 BUAT DEMO REKAMAN
+  int _secondsRemaining = 10;
   Timer? _timer;
   bool _isSessionActive = true;
 
@@ -70,15 +71,14 @@ class _ChatScreenState extends State<ChatScreen> {
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context); // Tutup dialog
-              _goToHome(); // Balik ke Home
+              Navigator.pop(context);
+              _goToHome();
             },
             child: const Text('Akhiri Sesi'),
           ),
           ElevatedButton(
             onPressed: () async {
-              Navigator.pop(context); // Tutup dialog
-              // Buka halaman pembayaran QRIS
+              Navigator.pop(context);
               final result = await Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -89,15 +89,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               );
 
-              // Kalau dari pembayaran balik dengan status true (berhasil bayar)
               if (result == true && mounted) {
                 setState(() {
-                  _secondsRemaining = 300; // Reset timer
+                  _secondsRemaining = 10; // Reset timer buat demo
                   _isSessionActive = true;
                   _startTimer();
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang 5 menit.')),
+                  const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang.')),
                 );
               }
             },
@@ -175,7 +174,7 @@ class _ChatScreenState extends State<ChatScreen> {
             Text(
               _isSessionActive ? 'Sesi Gratis: $_formattedTime' : 'Sesi Berakhir',
               style: TextStyle(
-                fontSize: 12, 
+                fontSize: 12,
                 color: _isSessionActive ? Colors.green : Colors.red,
                 fontWeight: FontWeight.bold,
               ),
