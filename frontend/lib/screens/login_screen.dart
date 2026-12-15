@@ -3,8 +3,9 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
+import '../models/user_session.dart';
 import 'register_screen.dart';
-import '../main.dart'; // Biar bisa balik ke MainNavigation
+import '../main.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -36,16 +37,22 @@ class _LoginScreenState extends State<LoginScreen> {
           "password": _passwordController.text,
         }),
       );
-      
       final data = jsonDecode(response.body);
-
       if (!mounted) return;
 
       if (data['status'] == 'success') {
+        // SIMPAN SESI (termasuk ID user)
+        UserSession.setSession(
+          id: data['user']['id'],
+          namaUser: data['user']['nama'],
+          emailUser: _emailController.text,
+          roleUser: data['user']['role'],
+        );
+        print("LOGIN SUCCESS: user_id=${UserSession.userId}, nama=${UserSession.nama}");
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Selamat datang, ${data['user']['nama']}')),
         );
-        // Pindah ke Halaman Utama (MainNavigation)
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const MainNavigation()),
@@ -70,7 +77,6 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Background Gradient
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
@@ -131,17 +137,14 @@ class _LoginScreenState extends State<LoginScreen> {
                               minimumSize: const Size(double.infinity, 50),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
-                            child: _isLoading 
-                              ? const CircularProgressIndicator(color: Colors.white)
-                              : const Text('Login', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                            child: _isLoading
+                                ? const CircularProgressIndicator(color: Colors.white)
+                                : const Text('Login', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                           ),
                           const SizedBox(height: 16),
                           TextButton(
                             onPressed: () {
-                              Navigator.push(
-                                context, 
-                                MaterialPageRoute(builder: (context) => const RegisterScreen())
-                              );
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => const RegisterScreen()));
                             },
                             child: const Text('Belum punya akun? Daftar', style: TextStyle(color: Color(0xFF5B85E8))),
                           ),
