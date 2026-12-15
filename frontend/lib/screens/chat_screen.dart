@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
+import 'pembayaran_screen.dart';
+import '../main.dart'; // Buat balik ke MainNavigation
 
 class ChatScreen extends StatefulWidget {
   final String namaPsikolog;
-  final int harga; // <-- UDAH DITAMBAHIN
+  final int harga;
 
   const ChatScreen({super.key, required this.namaPsikolog, required this.harga});
 
@@ -19,7 +21,7 @@ class _ChatScreenState extends State<ChatScreen> {
   List<dynamic> _messages = [];
   bool _isLoading = true;
 
-  int _secondsRemaining = 300; 
+  int _secondsRemaining = 300; // 5 menit
   Timer? _timer;
   bool _isSessionActive = true;
 
@@ -50,56 +52,61 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
+  void _goToHome() {
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const MainNavigation()),
+      (route) => false,
+    );
+  }
+
   void _showExtendDialog() {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text('Waktu Gratis Habis'),
-        content: const Text('Sesi konsultasi gratis Anda telah berakhir. Perpanjang sesi (Berbayar) untuk melanjutkan chat?'),
+        content: const Text('Sesi konsultasi gratis Anda telah berakhir. Mau perpanjang sesi (Berbayar)?'),
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
+              Navigator.pop(context); // Tutup dialog
+              _goToHome(); // Balik ke Home
             },
-            child: const Text('Akhiri'),
+            child: const Text('Akhiri Sesi'),
           ),
           ElevatedButton(
-            onPressed: () {
-              Navigator.pop(context);
-              _simulatePayment();
+            onPressed: () async {
+              Navigator.pop(context); // Tutup dialog
+              // Buka halaman pembayaran QRIS
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => PembayaranScreen(
+                    nominal: (widget.harga * 0.5).toInt(),
+                    namaPsikolog: widget.namaPsikolog,
+                  ),
+                ),
+              );
+
+              // Kalau dari pembayaran balik dengan status true (berhasil bayar)
+              if (result == true && mounted) {
+                setState(() {
+                  _secondsRemaining = 300; // Reset timer
+                  _isSessionActive = true;
+                  _startTimer();
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang 5 menit.')),
+                );
+              }
             },
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF5B85E8)),
-            // HARGA DINAMIS 50%
             child: Text('Perpanjang (${_formatRupiah((widget.harga * 0.5).toInt())})'),
           ),
         ],
       ),
     );
-  }
-
-  void _simulatePayment() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-
-    Future.delayed(const Duration(seconds: 2), () {
-      if (!mounted) return;
-      Navigator.pop(context);
-      
-      setState(() {
-        _secondsRemaining = 300;
-        _isSessionActive = true;
-        _startTimer();
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang 5 menit.')),
-      );
-    });
   }
 
   String get _formattedTime {
@@ -178,6 +185,13 @@ class _ChatScreenState extends State<ChatScreen> {
         backgroundColor: Colors.white,
         foregroundColor: Colors.black,
         elevation: 1,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.exit_to_app),
+            onPressed: _goToHome,
+            tooltip: 'Akhiri Sesi',
+          )
+        ],
       ),
       body: Column(
         children: [
@@ -219,7 +233,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 Expanded(
                   child: TextField(
                     controller: _messageController,
-                    enabled: _isSessionActive, 
+                    enabled: _isSessionActive,
                     decoration: InputDecoration(
                       hintText: _isSessionActive ? 'Ketik pesan...' : 'Sesi gratis telah berakhir',
                       filled: true,
