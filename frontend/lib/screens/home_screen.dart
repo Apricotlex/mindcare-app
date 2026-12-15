@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'skrining_screen.dart';
 import 'kategori_screen.dart';
+import '../models/user_session.dart'; // <-- IMPORT USER SESSION
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -29,12 +29,13 @@ class HomeScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Column(
+                      Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Welcome back 👋', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                          SizedBox(height: 4),
-                          Text('Arvy Revaldy', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                          const Text('Welcome back 👋', style: TextStyle(color: Colors.grey, fontSize: 14)),
+                          const SizedBox(height: 4),
+                          // NAMA DINAMIS DARI SESI
+                          Text(UserSession.nama, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
                         ],
                       ),
                       CircleAvatar(
@@ -104,7 +105,6 @@ class HomeScreen extends StatelessWidget {
                                   MaterialPageRoute(builder: (context) => const KategoriScreen()),
                                 );
                               },
-                              
                               child: const Text('Mulai Skrining', style: TextStyle(fontWeight: FontWeight.bold)),
                             )
                           ],
