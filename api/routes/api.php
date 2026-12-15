@@ -11,3 +11,4 @@ Route::post('/register', [MindCareController::class, 'register']);
 Route::post('/book', [MindCareController::class, 'bookPsychologist']);
 Route::get('/messages', [MindCareController::class, 'getMessages']);
 Route::post('/messages', [MindCareController::class, 'sendMessage']);
+Route::get('/history', [MindCareController::class, 'getHistory']);

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/login_screen.dart'; // <-- Import halaman Login
+import 'screens/history_screen.dart';
 
 void main() {
   runApp(const MindCareApp());
@@ -40,7 +41,7 @@ class _MainNavigationState extends State<MainNavigation> {
   // Daftar halaman
   final List<Widget> _pages = [
     const HomeScreen(),
-    const Center(child: Text('Halaman Riwayat (Coming Soon)')), // Placeholder Riwayat
+    const HistoryScreen(),
     const ProfileScreen(),
   ];
 

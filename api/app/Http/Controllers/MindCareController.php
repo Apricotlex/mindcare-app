@@ -11,13 +11,10 @@ class MindCareController extends Controller
     public function getQuestions(Request $request)
     {
         $kategori = $request->query('kategori');
-
         $query = DB::table('questions');
-        
         if ($kategori && $kategori != 'Semua') {
             $query->where('kategori', $kategori);
         }
-
         $questions = $query->get();
         return response()->json(["status" => "success", "data" => $questions]);
     }
@@ -27,7 +24,6 @@ class MindCareController extends Controller
     {
         $user_id = $request->input('user_id', 1);
         $jawaban = $request->input('jawaban', []);
-        
         $total_skor = array_sum($jawaban);
         $kategori = ($total_skor >= 8) ? "Berat" : (($total_skor >= 4) ? "Sedang" : "Ringan");
         $tanggal = date("Y-m-d");
@@ -53,7 +49,6 @@ class MindCareController extends Controller
             ->where('role', 'psikolog')
             ->select('id', 'nama', 'foto_url', 'spesialisasi', 'pengalaman_tahun', 'rating', 'harga', 'deskripsi_singkat')
             ->get();
-            
         return response()->json(["status" => "success", "data" => $psikolog]);
     }
 
@@ -62,21 +57,15 @@ class MindCareController extends Controller
     {
         $email = $request->input('email');
         $password = $request->input('password');
-
         $user = DB::table('users')->where('email', $email)->first();
 
         if ($user && $user->password == $password) { 
             return response()->json([
                 "status" => "success",
                 "message" => "Login Berhasil",
-                "user" => [
-                    "id" => $user->id,
-                    "nama" => $user->nama,
-                    "role" => $user->role
-                ]
+                "user" => ["id" => $user->id, "nama" => $user->nama, "role" => $user->role]
             ]);
         }
-
         return response()->json(["status" => "error", "message" => "Email atau Password salah"], 401);
     }
 
@@ -93,13 +82,8 @@ class MindCareController extends Controller
         }
 
         DB::table('users')->insert([
-            'nama' => $nama,
-            'email' => $email,
-            'password' => $password,
-            'role' => 'mahasiswa',
-            'created_at' => now(),
+            'nama' => $nama, 'email' => $email, 'password' => $password, 'role' => 'mahasiswa', 'created_at' => now(),
         ]);
-
         return response()->json(["status" => "success", "message" => "Registrasi Berhasil, silakan login"]);
     }
 
@@ -108,24 +92,15 @@ class MindCareController extends Controller
     {
         $user_id = $request->input('user_id', 1);
         $psychologist_id = $request->input('psychologist_id');
-        
         $psychologist = DB::table('users')->where('id', $psychologist_id)->where('role', 'psikolog')->first();
         if (!$psychologist) {
             return response()->json(["status" => "error", "message" => "Psikolog tidak ditemukan"], 404);
         }
 
         DB::table('bookings')->insert([
-            'user_id' => $user_id,
-            'schedule_id' => 1,
-            'status' => 'Pending',
-            'created_at' => now(),
-            'updated_at' => now(),
+            'user_id' => $user_id, 'schedule_id' => 1, 'status' => 'Pending', 'created_at' => now(), 'updated_at' => now(),
         ]);
-        
-        return response()->json([
-            "status" => "success", 
-            "message" => "Berhasil melakukan booking dengan " . $psychologist->nama
-        ]);
+        return response()->json(["status" => "success", "message" => "Berhasil melakukan booking dengan " . $psychologist->nama]);
     }
 
     // 7. AMBIL PESAN CHAT
@@ -141,9 +116,7 @@ class MindCareController extends Controller
             ->orWhere(function($query) use ($user_id, $psikolog_id) {
                 $query->where('sender_id', $psikolog_id)->where('receiver_id', $user_id);
             })
-            ->orderBy('created_at', 'asc')
-            ->get();
-
+            ->orderBy('created_at', 'asc')->get();
         return response()->json(["status" => "success", "data" => $messages]);
     }
 
@@ -155,12 +128,19 @@ class MindCareController extends Controller
         $message = $request->input('message');
 
         DB::table('messages')->insert([
-            'sender_id' => $sender_id,
-            'receiver_id' => $receiver_id,
-            'message' => $message,
-            'created_at' => now()
+            'sender_id' => $sender_id, 'receiver_id' => $receiver_id, 'message' => $message, 'created_at' => now()
         ]);
-
         return response()->json(["status" => "success", "message" => "Pesan terkirim"]);
+    }
+
+    // 9. GET RIWAYAT SKRINING (INI UDAH MASUK KE DALAM CLASS)
+    public function getHistory(Request $request)
+    {
+        $user_id = $request->query('user_id', 1);
+        $history = DB::table('assessments')
+            ->where('user_id', $user_id)
+            ->orderBy('tanggal', 'desc')
+            ->get();
+        return response()->json(["status" => "success", "data" => $history]);
     }
 }
