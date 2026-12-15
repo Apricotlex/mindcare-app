@@ -1,6 +1,9 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'kategori_screen.dart';
+import 'skrining_screen.dart';
+import 'psikolog_screen.dart';
+import 'artikel_screen.dart';
 import '../models/user_session.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -26,33 +29,43 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // SAPAAN DINAMIS (TANPA IKON PROFIL)
                   const Text('Welcome back 👋', style: TextStyle(color: Colors.grey, fontSize: 14)),
                   const SizedBox(height: 4),
                   Text(
                     UserSession.nama,
                     style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
-                  
                   const SizedBox(height: 30),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))
-                      ],
-                    ),
-                    child: const TextField(
-                      decoration: InputDecoration(
-                        hintText: 'Cari psikolog atau artikel...',
-                        prefixIcon: Icon(Icons.search, color: Colors.grey),
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(vertical: 16),
+
+                  // SEARCH BAR (klik -> SnackBar)
+                  GestureDetector(
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Fitur pencarian segera hadir!')),
+                      );
+                    },
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))
+                        ],
+                      ),
+                      child: const TextField(
+                        enabled: false,
+                        decoration: InputDecoration(
+                          hintText: 'Cari artikel kesehatan mental...',
+                          prefixIcon: Icon(Icons.search, color: Colors.grey),
+                          border: InputBorder.none,
+                          contentPadding: EdgeInsets.symmetric(vertical: 16),
+                        ),
                       ),
                     ),
                   ),
                   const SizedBox(height: 30),
+
+                  // BANNER SKRINING
                   ClipRRect(
                     borderRadius: BorderRadius.circular(24),
                     child: BackdropFilter(
@@ -102,16 +115,80 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 30),
+
+                  // KATEGORI KONSELING (4 IKON FUNGSIONAL)
                   const Text('Kategori Konseling', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildCategoryIcon(Icons.favorite_rounded, 'Stres', const Color(0xFFFF8A8A)),
-                      _buildCategoryIcon(Icons.psychology_rounded, 'Cemas', const Color(0xFF5B85E8)),
-                      _buildCategoryIcon(Icons.bedtime_rounded, 'Insomnia', const Color(0xFF9B7EF6)),
-                      _buildCategoryIcon(Icons.sentiment_satisfied_rounded, 'Mood', const Color(0xFF5ED6A9)),
+                      _buildCategoryIcon(
+                        context,
+                        Icons.support_agent,
+                        'Konsultasi',
+                        const Color(0xFF5ED6A9),
+                        () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const PsikologScreen()),
+                          );
+                        },
+                      ),
+                      _buildCategoryIcon(
+                        context,
+                        Icons.psychology_rounded,
+                        'Cemas',
+                        const Color(0xFF5B85E8),
+                        () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const SkriningScreen(kategori: 'Cemas')),
+                          );
+                        },
+                      ),
+                      _buildCategoryIcon(
+                        context,
+                        Icons.bedtime_rounded,
+                        'Depresi',
+                        const Color(0xFF9B7EF6),
+                        () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const SkriningScreen(kategori: 'Depresi')),
+                          );
+                        },
+                      ),
+                      _buildCategoryIcon(
+                        context,
+                        Icons.school_rounded,
+                        'Akademik',
+                        const Color(0xFFFF8A8A),
+                        () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const SkriningScreen(kategori: 'Stres Akademik')),
+                          );
+                        },
+                      ),
                     ],
+                  ),
+                  const SizedBox(height: 30),
+
+                  // SECTION ARTIKEL (1 ARTIKEL REAL)
+                  const Text('Artikel Kesehatan Mental', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 16),
+                  _buildArticleCard(
+                    context,
+                    'Cara Atasi Overthinking dengan Mindfulness',
+                    'Bantu kamu lebih tenang!',
+                    Icons.book,
+                    const Color(0xFF5B85E8),
+                    () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => const ArtikelScreen()),
+                      );
+                    },
                   ),
                 ],
               ),
@@ -122,21 +199,64 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildCategoryIcon(IconData icon, String label, Color color) {
-    return Column(
-      children: [
-        Container(
-          width: 65, height: 65,
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [BoxShadow(color: color.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 5))]
+  Widget _buildCategoryIcon(BuildContext context, IconData icon, String label, Color color, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        children: [
+          Container(
+            width: 65, height: 65,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [BoxShadow(color: color.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 5))],
+            ),
+            child: Icon(icon, color: color, size: 30),
           ),
-          child: Icon(icon, color: color, size: 30),
+          const SizedBox(height: 8),
+          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildArticleCard(BuildContext context, String title, String subtitle, IconData icon, Color color, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4)),
+          ],
         ),
-        const SizedBox(height: 8),
-        Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
-      ],
+        child: Row(
+          children: [
+            Container(
+              width: 50, height: 50,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: color, size: 24),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  const SizedBox(height: 4),
+                  Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+          ],
+        ),
+      ),
     );
   }
 }
