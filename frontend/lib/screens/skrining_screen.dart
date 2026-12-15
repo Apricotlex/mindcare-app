@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
-import 'hasil_skrining_screen.dart'; // <-- WAJIB IMPORT INI
+import 'hasil_skrining_screen.dart';
 
 class SkriningScreen extends StatefulWidget {
   final String kategori;
@@ -19,6 +19,14 @@ class _SkriningScreenState extends State<SkriningScreen> {
   bool _isSubmitting = false;
   String _pesanError = "";
 
+  final List<String> _opsiJawaban = [
+    'Tidak Pernah',
+    'Jarang',
+    'Kadang-kadang',
+    'Sering',
+    'Sangat Sering',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -29,9 +37,7 @@ class _SkriningScreenState extends State<SkriningScreen> {
     try {
       final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/questions?kategori=${widget.kategori}'));
       final data = jsonDecode(response.body);
-
       if (!mounted) return;
-
       if (data['status'] == 'success') {
         setState(() {
           _questions = data['data'];
@@ -71,13 +77,10 @@ class _SkriningScreenState extends State<SkriningScreen> {
         headers: {"Content-Type": "application/json", "Accept": "application/json"},
         body: jsonEncode({"user_id": 1, "jawaban": listJawaban}),
       );
-
       final data = jsonDecode(response.body);
-
       if (!mounted) return;
 
       if (data['status'] == 'success') {
-        // LANGSUNG PINDAH KE HALAMAN HASIL SKOR GEDE
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
@@ -130,18 +133,18 @@ class _SkriningScreenState extends State<SkriningScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(20),
-                            boxShadow: [BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))]
+                            boxShadow: [BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(q['teks_pertanyaan'], style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                               const SizedBox(height: 12),
-                              ...List.generate(4, (i) {
+                              ...List.generate(5, (i) {
                                 return RadioListTile<int>(
-                                  title: Text("Nilai ${i + 1}", style: const TextStyle(fontSize: 14)),
+                                  title: Text(_opsiJawaban[i], style: const TextStyle(fontSize: 14)),
                                   value: i + 1,
-                                  groupValue: _jawaban[index], 
+                                  groupValue: _jawaban[index],
                                   activeColor: const Color(0xFF5B85E8),
                                   contentPadding: EdgeInsets.zero,
                                   onChanged: (val) {
@@ -157,14 +160,11 @@ class _SkriningScreenState extends State<SkriningScreen> {
                       },
                     ),
                   ),
-                  
                   if (_pesanError.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Text(_pesanError, style: const TextStyle(fontSize: 14, color: Colors.red, fontWeight: FontWeight.bold)),
                     ),
-
-                  // TOMBOL CEK HASIL
                   ElevatedButton(
                     onPressed: _isSubmitting ? null : submitJawaban,
                     style: ElevatedButton.styleFrom(
@@ -174,13 +174,9 @@ class _SkriningScreenState extends State<SkriningScreen> {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
-                    child: _isSubmitting 
-                      ? const SizedBox(
-                          height: 20, 
-                          width: 20, 
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)
-                        )
-                      : const Text('Cek Hasil', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    child: _isSubmitting
+                        ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                        : const Text('Cek Hasil', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   )
                 ],
               ),
