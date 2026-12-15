@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'pembayaran_screen.dart';
+import '../main.dart'; // Buat balik ke MainNavigation
 
 class VideoCallScreen extends StatefulWidget {
   final String namaPsikolog;
@@ -44,25 +46,53 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
     return 'Rp${harga.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
   }
 
+  void _goToHome() {
+    _timer?.cancel();
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const MainNavigation()),
+      (route) => false,
+    );
+  }
+
   void _showExtendDialog() {
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
         title: const Text('Waktu Gratis Habis'),
-        content: const Text('Sesi video call gratis Anda telah berakhir. Perpanjang sesi (Berbayar) untuk melanjutkan?'),
+        content: const Text('Sesi video call gratis Anda telah berakhir. Mau perpanjang sesi (Berbayar)?'),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.pop(context);
-              Navigator.pop(context);
+              _goToHome(); // Balik ke Home
             },
-            child: const Text('Akhiri'),
+            child: const Text('Akhiri Sesi'),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              _simulatePayment();
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => PembayaranScreen(
+                    nominal: (widget.harga * 0.5).toInt(),
+                    namaPsikolog: widget.namaPsikolog,
+                  ),
+                ),
+              );
+
+              if (result == true && mounted) {
+                setState(() {
+                  _secondsRemaining = 300;
+                  _isSessionActive = true;
+                  _startTimer();
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang 5 menit.')),
+                );
+              }
             },
             style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF5B85E8)),
             child: Text('Perpanjang (${_formatRupiah((widget.harga * 0.5).toInt())})'),
@@ -70,27 +100,6 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
         ],
       ),
     );
-  }
-
-  void _simulatePayment() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
-    );
-
-    Future.delayed(const Duration(seconds: 2), () {
-      if (!mounted) return;
-      Navigator.pop(context);
-      setState(() {
-        _secondsRemaining = 300;
-        _isSessionActive = true;
-        _startTimer();
-      });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang 5 menit.')),
-      );
-    });
   }
 
   String get _formattedTime {
@@ -200,10 +209,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
                   icon: Icons.call_end,
                   color: Colors.red,
                   iconColor: Colors.white,
-                  onTap: () {
-                    _timer?.cancel();
-                    Navigator.pop(context);
-                  },
+                  onTap: _goToHome, // LANGSUNG KE HOME
                 ),
               ],
             ),
