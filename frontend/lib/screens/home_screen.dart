@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'kategori_screen.dart';
-import '../models/user_session.dart'; // <-- IMPORT USER SESSION
+import '../models/user_session.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -26,25 +26,14 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Welcome back 👋', style: TextStyle(color: Colors.grey, fontSize: 14)),
-                          const SizedBox(height: 4),
-                          // NAMA DINAMIS DARI SESI
-                          Text(UserSession.nama, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                      CircleAvatar(
-                        radius: 25,
-                        backgroundColor: Colors.white,
-                        child: Icon(Icons.person, color: Colors.blue[300]),
-                      )
-                    ],
+                  // SAPAAN DINAMIS (TANPA IKON PROFIL)
+                  const Text('Welcome back 👋', style: TextStyle(color: Colors.grey, fontSize: 14)),
+                  const SizedBox(height: 4),
+                  Text(
+                    UserSession.nama,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                   ),
+                  
                   const SizedBox(height: 30),
                   Container(
                     decoration: BoxDecoration(
@@ -52,7 +41,7 @@ class HomeScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(color: Colors.blue.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))
-                      ]
+                      ],
                     ),
                     child: const TextField(
                       decoration: InputDecoration(
