@@ -56,7 +56,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ? UserSession.jenisKelamin
         : 'Laki-laki';
 
-    final messenger = ScaffoldMessenger.of(context); // capture sebelum dialog
+    final messenger = ScaffoldMessenger.of(context);
 
     showDialog(
       context: context,
@@ -103,7 +103,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             ElevatedButton(
               onPressed: () async {
-                Navigator.pop(dialogContext); // tutup dialog dulu
+                Navigator.pop(dialogContext);
                 try {
                   final response = await http.post(
                     Uri.parse('${ApiConfig.baseUrl}/profile'),

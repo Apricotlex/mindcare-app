@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-// Import semua halaman
 import 'screens/home_screen.dart';
 import 'screens/profile_screen.dart';
-import 'screens/login_screen.dart'; // <-- Import halaman Login
+import 'screens/login_screen.dart';
 import 'screens/history_screen.dart';
 
 void main() {
@@ -22,8 +21,7 @@ class MindCareApp extends StatelessWidget {
         primaryColor: const Color(0xFF5B85E8),
         scaffoldBackgroundColor: const Color(0xFFF3F6FF),
       ),
-      // UBAH BAGIAN INI: Hapus 'const' sebelum LoginScreen()
-      home: LoginScreen(), 
+      home: LoginScreen(),
     );
   }
 }
@@ -37,8 +35,7 @@ class MainNavigation extends StatefulWidget {
 
 class _MainNavigationState extends State<MainNavigation> {
   int _currentIndex = 0;
-  
-  // Daftar halaman
+
   final List<Widget> _pages = [
     const HomeScreen(),
     const HistoryScreen(),

@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'chat_screen.dart';
-import 'video_call_screen.dart'; // Pastiin file ini nanti lu bikin
+import 'video_call_screen.dart';
 
 class JadwalScreen extends StatefulWidget {
   final String namaPsikolog;
   final String fotoUrl;
   final int harga;
+  final int psikologId;
 
   const JadwalScreen({
     super.key,
     required this.namaPsikolog,
     required this.fotoUrl,
     required this.harga,
+    required this.psikologId,
   });
 
   @override
@@ -22,7 +24,6 @@ class _JadwalScreenState extends State<JadwalScreen> {
   String _selectedDay = 'Sen, 14';
   String? _selectedTime;
 
-  // Data dummy tanggal dan jam
   final List<Map<String, String>> _days = [
     {'day': 'Hari ini', 'date': '13'},
     {'day': 'Sen', 'date': '14'},
@@ -32,12 +33,10 @@ class _JadwalScreenState extends State<JadwalScreen> {
 
   final List<String> _times = ['09:00', '10:30', '13:00', '15:30', '19:00'];
 
-  // Fungsi format Rupiah
   String _formatRupiah(int harga) {
     return 'Rp${harga.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}';
   }
 
-  // Fungsi buat nampilin Bottom Sheet Chat / Video Call
   void _showMetodeKonsultasi() {
     showModalBottomSheet(
       context: context,
@@ -55,41 +54,38 @@ class _JadwalScreenState extends State<JadwalScreen> {
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 20),
-              
-              // Pilihan Chat
               ListTile(
                 leading: const Icon(Icons.chat, color: Color(0xFF5B85E8)),
                 title: const Text('Chat (Pesan Teks)', style: TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: const Text('Konsultasi via teks'),
                 onTap: () {
-                  Navigator.pop(context); // Tutup bottom sheet
+                  Navigator.pop(context);
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (context) => ChatScreen(
                         namaPsikolog: widget.namaPsikolog,
-                        harga: widget.harga, // Lempar harga ke Chat
+                        harga: widget.harga,
+                        psikologId: widget.psikologId,
                       ),
                     ),
                   );
                 },
               ),
-              
               const Divider(),
-              
-              // Pilihan Video Call
               ListTile(
                 leading: const Icon(Icons.videocam, color: Color(0xFF5B85E8)),
                 title: const Text('Video Call', style: TextStyle(fontWeight: FontWeight.bold)),
                 subtitle: const Text('Konsultasi tatap muka virtual'),
                 onTap: () {
-                  Navigator.pop(context); // Tutup bottom sheet
+                  Navigator.pop(context);
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
                       builder: (context) => VideoCallScreen(
                         namaPsikolog: widget.namaPsikolog,
-                        harga: widget.harga, // Lempar harga ke Video Call
+                        harga: widget.harga,
+                        psikologId: widget.psikologId,
                       ),
                     ),
                   );
@@ -114,7 +110,6 @@ class _JadwalScreenState extends State<JadwalScreen> {
       ),
       body: Column(
         children: [
-          // Banner Info
           Container(
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -127,8 +122,6 @@ class _JadwalScreenState extends State<JadwalScreen> {
               ],
             ),
           ),
-          
-          // Kartu Info Psikolog
           Padding(
             padding: const EdgeInsets.all(20.0),
             child: Row(
@@ -136,14 +129,16 @@ class _JadwalScreenState extends State<JadwalScreen> {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Image.asset(
-                    widget.fotoUrl, 
-                    width: 60, 
-                    height: 80, 
-                    fit: BoxFit.cover, 
+                    widget.fotoUrl,
+                    width: 60,
+                    height: 80,
+                    fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(
-                      width: 60, height: 80, color: Colors.grey[200], 
-                      child: const Icon(Icons.person)
-                    )
+                      width: 60,
+                      height: 80,
+                      color: Colors.grey[200],
+                      child: const Icon(Icons.person),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -162,10 +157,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
               ],
             ),
           ),
-
           const Divider(thickness: 8, color: Color(0xFFF3F6FF)),
-
-          // Pilih Tanggal
           Padding(
             padding: const EdgeInsets.all(20.0),
             child: Column(
@@ -179,11 +171,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                     children: _days.map((item) {
                       final isSelected = _selectedDay == '${item['day']}, ${item['date']}';
                       return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            _selectedDay = '${item['day']}, ${item['date']}';
-                          });
-                        },
+                        onTap: () => setState(() => _selectedDay = '${item['day']}, ${item['date']}'),
                         child: Container(
                           margin: const EdgeInsets.only(right: 12),
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -207,8 +195,6 @@ class _JadwalScreenState extends State<JadwalScreen> {
               ],
             ),
           ),
-
-          // Pilih Jam
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Column(
@@ -222,11 +208,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
                   children: _times.map((time) {
                     final isSelected = _selectedTime == time;
                     return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedTime = time;
-                        });
-                      },
+                      onTap: () => setState(() => _selectedTime = time),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                         decoration: BoxDecoration(
@@ -236,7 +218,10 @@ class _JadwalScreenState extends State<JadwalScreen> {
                         ),
                         child: Text(
                           time,
-                          style: TextStyle(color: isSelected ? const Color(0xFF5B85E8) : Colors.black, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
+                          style: TextStyle(
+                            color: isSelected ? const Color(0xFF5B85E8) : Colors.black,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          ),
                         ),
                       ),
                     );
@@ -245,10 +230,7 @@ class _JadwalScreenState extends State<JadwalScreen> {
               ],
             ),
           ),
-
           const Spacer(),
-
-          // Tombol Lanjut Bawah
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
@@ -258,19 +240,12 @@ class _JadwalScreenState extends State<JadwalScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _selectedTime == null ? 'Pilih tanggal & waktu' : '$_selectedDay • $_selectedTime',
-                      style: TextStyle(color: _selectedTime == null ? Colors.grey : Colors.black, fontSize: 14),
-                    ),
-                  ],
+                Text(
+                  _selectedTime == null ? 'Pilih tanggal & waktu' : '$_selectedDay • $_selectedTime',
+                  style: TextStyle(color: _selectedTime == null ? Colors.grey : Colors.black, fontSize: 14),
                 ),
                 ElevatedButton(
-                  onPressed: _selectedTime == null 
-                    ? null 
-                    : _showMetodeKonsultasi, // Panggil pop-up Chat/Video
+                  onPressed: _selectedTime == null ? null : _showMetodeKonsultasi,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _selectedTime == null ? Colors.grey.shade300 : const Color(0xFF5B85E8),
                     foregroundColor: Colors.white,

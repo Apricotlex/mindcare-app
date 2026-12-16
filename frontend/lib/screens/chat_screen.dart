@@ -3,14 +3,21 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../models/api_config.dart';
+import '../models/user_session.dart';
 import 'payment_screen.dart';
 import '../main.dart';
 
 class ChatScreen extends StatefulWidget {
   final String namaPsikolog;
   final int harga;
+  final int psikologId;
 
-  const ChatScreen({super.key, required this.namaPsikolog, required this.harga});
+  const ChatScreen({
+    super.key,
+    required this.namaPsikolog,
+    required this.harga,
+    required this.psikologId,
+  });
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -21,8 +28,7 @@ class _ChatScreenState extends State<ChatScreen> {
   List<dynamic> _messages = [];
   bool _isLoading = true;
 
-  // UBAH 300 JADI 10 BUAT DEMO REKAMAN
-  int _secondsRemaining = 10;
+  int _secondsRemaining = 300;
   Timer? _timer;
   bool _isSessionActive = true;
 
@@ -91,12 +97,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
               if (result == true && mounted) {
                 setState(() {
-                  _secondsRemaining = 10; // Reset timer buat demo
+                  _secondsRemaining = 300;
                   _isSessionActive = true;
                   _startTimer();
                 });
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang.')),
+                  const SnackBar(content: Text('Pembayaran Berhasil! Sesi diperpanjang 5 menit.')),
                 );
               }
             },
@@ -116,7 +122,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> fetchMessages() async {
     try {
-      final response = await http.get(Uri.parse('${ApiConfig.baseUrl}/messages?user_id=1&psikolog_id=2'));
+      final response = await http.get(Uri.parse(
+        '${ApiConfig.baseUrl}/messages?user_id=${UserSession.userId}&psikolog_id=${widget.psikologId}',
+      ));
       final data = jsonDecode(response.body);
       if (!mounted) return;
       if (data['status'] == 'success') {
@@ -143,8 +151,8 @@ class _ChatScreenState extends State<ChatScreen> {
         Uri.parse('${ApiConfig.baseUrl}/messages'),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode({
-          "sender_id": 1,
-          "receiver_id": 2,
+          "sender_id": UserSession.userId,
+          "receiver_id": widget.psikologId,
           "message": text,
         }),
       );
@@ -202,7 +210,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     itemCount: _messages.length,
                     itemBuilder: (context, index) {
                       final msg = _messages[index];
-                      final isMe = msg['sender_id'] == 1;
+                      final isMe = msg['sender_id'] == UserSession.userId;
                       return Align(
                         alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
                         child: Container(
