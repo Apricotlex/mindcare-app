@@ -7,7 +7,7 @@
 | **Nama** | Arvy Revaldy Sevptarius Tarigan |
 | **NIM** | 24051214227 |
 | **Program Studi** | S1 Sistem Informasi, Fakultas Teknik, Universitas Negeri Surabaya |
-| **Mata Kuliah** | [isi nama mata kuliah] |
+| **Mata Kuliah** | Pemrograman Aplikasi Bergerak |
 | **Jenis Tugas** | Proyek Akhir (pengganti UAS), individu |
 
 ## Judul
