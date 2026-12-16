@@ -1,0 +1,1 @@
+ /Users/macbook/Documents/FlutterProjects/mindcare_app/.dart_tool/flutter_build/19d73754fc91d3248446335d6aa2932d/native_assets.json: 
